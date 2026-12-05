@@ -107,7 +107,11 @@ PY|用 Python 加總三個數字。在支援的 Excel 啟用 Python 儲存格後
 "use strict";
 const [videos,functions,operations]=JSON.parse(document.getElementById("catalogue").textContent);
 const play="https://www.youtube.com/playlist?list=PL7enJ2-v6SPm-EHMuRMCG7R7C-vXQugNM";
-const ms="https://support.microsoft.com/search/results?query=";
+const microsoftArticleBase="https://support.microsoft.com/zh-tw/excel/functions/";
+const microsoftArticleOverrides={"COUNTIF":"https://support.microsoft.com/zh-tw/excel/get-started/use-the-countif-function-in-microsoft-excel","ISNUMBER":"https://support.microsoft.com/zh-tw/excel/functions/is-functions","DATEDIF":"https://support.microsoft.com/zh-tw/excel/functions/datedif-function","FIND":"https://support.microsoft.com/zh-tw/excel/check-if-a-cell-contains-text-case-sensitive","ROW":"https://support.microsoft.com/zh-hk/excel/functions/row-function"};
+function microsoftArticle(name){
+ return microsoftArticleOverrides[name]||microsoftArticleBase+name.toLowerCase().replaceAll(".","-")+"-function";
+}
 const tables={
  meal:"餐點\t餐費\n早餐\t60\n午餐\t120\n晚餐\t180",
  sales:"品項\t金額\t地區\n咖啡\t100\t北\n咖啡\t120\t南\n茶\t80\t北\n果汁\t90\t南",
@@ -235,7 +239,7 @@ function renderDetail(){
  (e.syntax?'<h3>'+ (e.kind==="函數"?"標準語法":"寫法與操作")+'</h3><code class="syntax">'+html(e.syntax)+'</code>':'')+
  (e.kind==='函數'&&e.syntax?parameters(e):'')+(e.notes?'<p>'+html(e.notes)+'</p>':'')+(e.version?'<p class="meta">'+html(e.version)+'</p>':'')+
  (p?'<div class="line"></div><h3>Excel 實作</h3><p>'+html(p.task)+'。</p><p class="meta">'+(tables[p.table]?"將資料貼到空白工作表的 A1，在 "+answerCell+" 作答。":"開啟空白工作表，在 "+answerCell+" 作答。")+'</p>'+sheet(tables[p.table],target)+'<div class="actions">'+(tables[p.table]?'<button class="btn primary" id="copy">複製練習資料</button>':'')+'<button class="btn" id="answerToggle" aria-expanded="'+answerOpen+'" aria-controls="solution">'+(answerOpen?"收起答案":"答案")+'</button></div><div class="copyStatus" role="status" id="copyStatus"></div><div id="solution" '+(answerOpen?'class="answer"><strong>'+answerCell+' 輸入</strong><code class="syntax">'+html(p.formula)+'</code><p><strong>預期結果</strong> '+html(p.result)+'</p><p>'+html(e.summary)+'</p>':'hidden>')+'</div>':'')+
- '<div class="sources"><h3>教材與參考</h3>'+source+'<a href="'+play+'" target="_blank" rel="noopener">PAPAYA 播放清單</a>'+(e.kind==="函數"?' · <a href="'+ms+encodeURIComponent("Excel "+e.title+" function")+'" target="_blank" rel="noopener">搜尋 Microsoft 官方說明</a>':'')+(e.episode?'<p class="meta">'+html([e.episode,e.duration,e.names].filter(x=>x&&x!=="—").join(" · "))+'</p>':'')+'</div>';
+ '<div class="sources"><h3>教材與參考</h3>'+source+'<a href="'+play+'" target="_blank" rel="noopener">PAPAYA 播放清單</a>'+(e.kind==="函數"?' · <a href="'+html(microsoftArticle(e.title))+'" target="_blank" rel="noopener">Microsoft 官方說明（繁體中文）</a>':'')+(e.episode?'<p class="meta">'+html([e.episode,e.duration,e.names].filter(x=>x&&x!=="—").join(" · "))+'</p>':'')+'</div>';
 }
 function setScope(name){scope=name;selected="";if(name==="我的收藏"||name==="任務指南"){query.value="";hasQuery=false}refresh()}
 nav.addEventListener("click",event=>{const b=event.target.closest("button[data-scope]");if(b)setScope(b.dataset.scope)});
